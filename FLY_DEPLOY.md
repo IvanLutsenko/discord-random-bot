@@ -1,104 +1,104 @@
-# Деплой на Fly.io
+# Deploy to Fly.io
 
-Инструкция по деплою Discord Random Bot на платформу Fly.io.
+How to deploy Discord Random Bot to Fly.io.
 
-## Предварительная подготовка
+## Before you start
 
-### 1. Создай Discord бота
+### 1. Create a Discord bot
 
-1. Перейди на https://discord.com/developers/applications
-2. Нажми **New Application** и дай имя боту
-3. Перейди в раздел **Bot** → **Add Bot**
-4. Скопируй **Token** (он понадобится для настройки)
-5. Включи **Privileged Gateway Intents:**
+1. Open https://discord.com/developers/applications
+2. Press **New Application** and name your bot
+3. Go to **Bot** → **Add Bot**
+4. Copy the **Token** (you will need it for the setup)
+5. Turn on **Privileged Gateway Intents:**
    - ✅ Presence Intent
    - ✅ Server Members Intent
    - ✅ Message Content Intent
 
-### 2. Пригласи бота на сервер
+### 2. Invite the bot to your server
 
-1. В **OAuth2** → **URL Generator**
+1. Go to **OAuth2** → **URL Generator**
 2. Scopes: `bot` + `applications.commands`
 3. Bot Permissions:
    - Send Messages
    - Embed Links
    - Use Slash Commands
    - View Channels
-4. Открой сгенерированный URL и выбери сервер
+4. Open the generated URL and choose your server
 
 ---
 
-## Установка Fly.io CLI
+## Install the Fly.io CLI
 
 ### macOS/Linux:
 ```bash
 curl -L https://fly.io/install.sh | sh
 ```
 
-### После установки:
+### After installing:
 ```bash
 fly auth login
 ```
 
 ---
 
-## Деплой
+## Deploy
 
-### Шаг 1: Склонируй репозиторий и войди в него
+### Step 1: Clone the repository and enter it
 ```bash
 git clone https://github.com/IvanLutsenko/discord-random-bot.git
 cd discord-random-bot
 ```
 
-### Шаг 2: Создай приложение на Fly.io
+### Step 2: Create the Fly.io app
 ```bash
 fly launch --no-deploy --copy-config --yes
 ```
 
-Имя `discord-random-bot` занято, поэтому Fly.io сам добавит к нему суффикс. Регион берётся из `fly.toml` (`ams`), его можно поменять там же.
+The name `discord-random-bot` is taken, so Fly.io adds a suffix to it. The region comes from `fly.toml` (`ams`), and you can change it there.
 
-### Шаг 3: Установи секреты
+### Step 3: Set the secrets
 ```bash
-fly secrets set DISCORD_BOT_TOKEN=твой_токен_здесь
+fly secrets set DISCORD_BOT_TOKEN=your_token_here
 ```
 
-### Шаг 4: Задеплой
+### Step 4: Deploy
 ```bash
 fly deploy --ha=false
 ```
 
-`--ha=false` оставляет одну машину: по умолчанию их две, а история выборов хранится в файле на одной.
+`--ha=false` keeps a single machine: the default is two, and the pick history lives in a file on one of them.
 
-### Шаг 5: Проверь статус
+### Step 5: Check the status
 ```bash
 fly status
 ```
 
 ---
 
-## Полезные команды
+## Useful commands
 
-### Просмотр логов
+### View the logs
 ```bash
 fly logs
 ```
 
-### Проверка здоровья
+### Check the health
 ```bash
 fly checks
 ```
 
-### Подключение к консоли
+### Open a console
 ```bash
 fly console
 ```
 
-### Перезапуск
+### Restart
 ```bash
 fly apps restart
 ```
 
-### Масштабирование
+### Scale
 ```bash
 fly scale count 1
 fly scale memory 256
@@ -106,26 +106,26 @@ fly scale memory 256
 
 ---
 
-## Мониторинг
+## Monitoring
 
-### Метрики в реальном времени
+### Live metrics
 ```bash
 fly dashboard
 ```
 
-### Статистика ресурсов
+### Resource usage
 ```bash
 fly status --all
 ```
 
 ---
 
-## Обновление
+## Update
 
-После внесения изменений в код:
+After you change the code:
 ```bash
 git add .
-git commit -m "описание изменений"
+git commit -m "describe your changes"
 git push
 
 fly deploy
@@ -135,56 +135,56 @@ fly deploy
 
 ## Troubleshooting
 
-### Бот не отвечает на команды:
-1. Проверь логи: `fly logs`
-2. Убедись что токен установлен: `fly secrets list`
-3. Проверь что Gateway Intents включены в Discord Developer Portal
+### The bot does not answer commands:
+1. Check the logs: `fly logs`
+2. Make sure the token is set: `fly secrets list`
+3. Check that Gateway Intents are on in the Discord Developer Portal
 
-### Ошибка "Missing Access":
-- Убедись что бот имеет нужные права на сервере
-- Проверь что у бота есть доступ к каналу
+### "Missing Access" error:
+- Make sure the bot has the permissions it needs on the server
+- Check that the bot can access the channel
 
-### Приложение падает:
+### The app crashes:
 ```bash
-fly logs --tail  # Просмотр логов в реальном времени
-fly restart      # Перезапуск
+fly logs --tail  # Live logs
+fly restart      # Restart
 ```
 
 ### Health check failing:
-- Проверь что `/health` endpoint отвечает
-- `curl https://твое-приложение.fly.dev/health`
+- Check that the `/health` endpoint answers
+- `curl https://your-app.fly.dev/health`
 
 ---
 
-## Конфигурация
+## Configuration
 
-Основные настройки в `fly.toml`:
+Main settings in `fly.toml`:
 
 ```toml
-app = "discord-random-bot"  # Имя приложения
-primary_region = "ams"      # Регион (можно изменить)
+app = "discord-random-bot"  # App name
+primary_region = "ams"      # Region (you can change it)
 
 [http_service]
-  internal_port = 8000      # Порт health check
-  min_machines_running = 1  # Минимум машин
+  internal_port = 8000      # Health check port
+  min_machines_running = 1  # Minimum machines
 
 [[vm]]
-  memory_mb = 256           # Память
+  memory_mb = 256           # Memory
   cpus = 1                  # CPU
 ```
 
 ---
 
-## Стоимость
+## Cost
 
-- **План Free:** $5 использования в месяц, нужна привязанная карта
-- **Бот потребляет:** ~256MB RAM
-- **Примерная стоимость:** $2–3 в месяц, помещается в $5 плана Free
-- **Потолка расходов нет:** если выйти за $5, Fly.io переведёт на платный план и посчитает весь месяц
+- **Free plan:** $5 of usage a month, a linked card is required
+- **The bot uses:** ~256MB RAM
+- **Approximate cost:** $2–3 a month, fits into the $5 of the Free plan
+- **No spending cap:** if you go over $5, Fly.io moves you to a paid plan and bills the whole month
 
 ---
 
-## Ссылки
+## Links
 
 - [Fly.io Documentation](https://fly.io/docs/)
 - [Discord.py Documentation](https://discordpy.readthedocs.io/)
